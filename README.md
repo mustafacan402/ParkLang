@@ -1,146 +1,153 @@
 # ParkLang
 
-Compiler Design · P5 · Akıllı otopark simülasyonu
+ParkLang is a domain-specific language for simulating parking operations. A `.park` program defines the lot capacity, hourly rate, entry and exit rules, and vehicle events. The Python desktop application lets you inspect each stage of analysis and watch the program run in an animated parking lot.
 
-## Aşama 14 · Sunum ve prova
+Developed for **Compiler Design, Project P5 — Smart Parking Simulation**. The interface is in Turkish. This guide pairs the on-screen labels with their English meanings.
 
-[Çevrimdışı sunumu açın](output/sunum/ParkLang-Sunum.html). Ok tuşlarıyla ilerleyin.
-**N** ile konuşmacı notlarını gösterin. **F** tam ekrana geçer ve notları gizler.
-**Esc** ile çıkın. **Canlı demo** düğmesi son slayttaki prova adımlarını açar.
-Uygulamayı **ParkLang.cmd** ile ayrıca başlatın.
+## Example program
 
-## Aşama 13 · Teknik rapor
+```text
+PARKING CAPACITY 2;
+PRICE 50 PER HOUR;
 
-[Raporu PDF olarak açın](output/rapor/ParkLang-Teknik-Rapor.pdf) veya
-[Word dosyasını düzenleyin](output/rapor/ParkLang-Teknik-Rapor.docx).
+WHEN ENTER {
+    IF FREE > 0 { ASSIGN SLOT; }
+    ELSE { REJECT; }
+}
+WHEN EXIT { CALCULATE FEE; RELEASE SLOT; }
 
-## Aşama 12 · Kaynak program testleri
+ARRIVE car1 AT 09:00;
+DEPART car1 AT 11:00;
+```
 
-[Test sonuçlarını açın](output/testler/Test-Sonuclari.html). İlk tabloda senaryo adına
-tıklayarak kaynak kodunu ve beklenen sonuçla gerçek sonucu karşılaştırabilirsiniz.
-8 geçerli örneğin olay kayıtları ve Parse Tree görüntüleri, 12 geçersiz örneğin ise
-hata mesajları yer alır. Bağlantıların çalışması için klasör düzenini koruyun.
+At 09:00, `car1` takes space 01. At 11:00, the interpreter charges 100 TL for two hours and releases the space. Both spaces are now free.
 
-### Uygulamayı çalıştırma
+## Installation
 
-Windows’ta **ParkLang.cmd** dosyasına çift tıklayın. İlk örnek otomatik taranır.
-**Dosya aç** ile `ornekler/08-sunum.park` dosyasını seçin. **Çalıştır** düğmesiyle onaylanan
-programı yürütün. **Simülasyon** sekmesinde araçların hareketini izleyin.
-**Çıktı** sekmesinde programın tamamına ait toplam gelir,
-boş ve dolu yer sayıları ile olay günlüğü görünür. Her çalıştırma boş otoparkla başlar.
+ParkLang was tested on Windows with 64-bit Python 3.11. The first installation requires an internet connection to download the dependencies.
 
-### Bir olayı kodda ve otoparkta izleme
+The repository includes a machine-specific `.venv` directory. Create a fresh environment on your computer. To keep the bundled environment untouched, open PowerShell in the project root and run the following commands.
 
-1. `05-dolu-otopark.park` dosyasını açıp **Çalıştır** düğmesine basın.
-2. **Çıktı** sekmesine geçin. Oynatma duraklar. Tabloda o sıradaki olay seçilir.
-3. Saat 10.00’daki ret satırına tıklayın. Solda ilgili komut seçilir. **Simülasyon** sekmesine dönün. İki park yeri dolu ve o ana kadarki gelir 0 TL olmalıdır.
-4. **Çıktı** üzerinden 11.00’deki car3 girişini seçin. **Simülasyon** artık 01 numaralı yerde car3 aracını ve 100 TL gelir gösterir. **Oynat** ile buradan devam edebilirsiniz.
+```powershell
+python -m venv .venv-local
+.\.venv-local\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv-local\Scripts\python.exe -m parklang
+```
 
-**Çıktı** her zaman programın tamamını özetler. **Simülasyon** seçilen olayın sonundaki durumu gösterir. Bu örnekte son gelir 250 TL’dir.
+For subsequent launches, run the last command again. The commands below use `.venv-local`.
 
-### Oynatma
+**Windows launcher.** If you already have a working local environment named `.venv`, double-click **ParkLang.cmd**. The launcher looks specifically for `.venv\Scripts\python.exe`. If you use that environment, replace `.venv-local` with `.venv` in the commands below.
 
-- Yeşil yerler boş, mercan renkli yerler doludur. Araç kimliği ve yer numarası her dolu yerde görünür.
-- **Duraklat** hareketi dondurur. **Oynat** kaldığı yerden devam eder. **Başa dön** park yerlerini ve geliri sıfırlar.
-- **İleri**, **Geri** ve olay çubuğu ile bir olayın sonuna gidin. Oynatma hızı 0,5× ile 4× arasında değişebilir.
-- Saat ve kaynak vurgusu işlenen olayı gösterir. Doluluk ve gelir, hareket tamamlanınca güncellenir.
-- 12’den fazla yer varsa sayfa oklarıyla gezebilirsiniz. Oynatırken ilgili sayfa otomatik seçilir.
-- Diğer sekmelere geçmek oynatmayı duraklatır. Devam etmek için Simülasyon sekmesinde Oynat’a basın.
-- Dosya seçicisi açılınca simülasyon duraklar. İptal ederseniz açık program ve o ana kadarki konum korunur.
+## Run a simulation
 
-Kaynak metni değiştirdikten sonra önce **Analiz et**, ardından **Çalıştır** düğmesine basın.
-Lexical Error, Syntax Error veya Semantic Error varsa çalıştırma kapalı kalır.
+1. Launch ParkLang. The application automatically analyzes the first example.
+2. Select **Dosya aç** (Open file) and choose [08-sunum.park](ornekler/08-sunum.park).
+3. Click **Çalıştır** (Run) to execute the validated program. Each run starts with an empty parking lot.
+4. Open **Simülasyon** (Simulation) to watch the vehicles move. **Çıktı** (Output) shows the event log, total revenue, and final counts of occupied and available spaces.
 
-**Dosya aç** ile `ornekler` klasöründen aşağıdaki dosyaları deneyin.
+After editing the source, click **Analiz et** (Analyze), then **Çalıştır** (Run). A lexical, syntax, or semantic error disables execution. Edits stay in memory until you open another file.
 
-| Dosya | Beklenen sonuç |
+### Trace an event back to the source
+
+Open [05-dolu-otopark.park](ornekler/05-dolu-otopark.park) and click **Çalıştır**. Then follow `car3` through its two attempts to enter the lot.
+
+1. Switch to **Çıktı**. Playback pauses and the table selects the current event.
+2. Select the rejection at 10:00. The editor highlights the corresponding command. Return to **Simülasyon** to see both spaces occupied and revenue at 0 TL.
+3. In **Çıktı**, select the 11:00 entry for `car3`. The simulation now shows `car3` in space 01 and revenue of 100 TL. Click **Oynat** (Play) to resume.
+
+**Çıktı** summarizes the entire run. **Simülasyon** shows the state immediately after the selected event. Final revenue in this example is 250 TL.
+
+### Playback controls
+
+- Green spaces are free. Coral spaces show the parked vehicle ID and space number.
+- **Duraklat** (Pause) freezes the animation. **Oynat** (Play) resumes it. **Başa dön** (Reset) clears the lot and resets revenue.
+- Use **İleri** (Next), **Geri** (Back), or the event slider to jump to the end of an event. Playback speeds range from 0.5× to 4×.
+- The clock and source highlight follow the current event. Occupancy and revenue update when the movement finishes.
+- For lots with more than 12 spaces, use the page arrows. Playback automatically switches to the relevant page.
+- Switching tabs or opening the file picker pauses playback. Canceling the picker preserves the open program and playback position. Resume from **Simülasyon**.
+
+## Sample programs
+
+The [examples directory](ornekler/) contains 20 programs covering valid scenarios and intentional errors.
+
+| File | Expected behavior |
 | --- | --- |
-| 01-otopark.park | car1 iki saat için 100 TL öder. 12 yer boş kalır. |
-| 04-tekrar-giris.park | İkinci car1 seçilir. Hata mesajında ilk giriş saati ve satırı görünür. |
-| 05-dolu-otopark.park | 7 olay, 1 ret ve 250 TL gelir. car3 ikinci gelişinde 01 numaralı yere girer. |
-| 06-kapasite-asimi.park | Yer kalmadığında ASSIGN SLOT seçildiği için car3 üzerinde hata oluşur. |
-| 07-dakika-hesabi.park | 90 dakika için 75 TL gelir. car3 ve car2 içeride kalır. |
-| 08-sunum.park | 12 olay sonunda 6 dolu, 6 boş yer ve 237,50 TL gelir. car9 boşalan 02 numaralı yere girer. |
+| [01-otopark.park](ornekler/01-otopark.park) | `car1` pays 100 TL for two hours. All 12 spaces are free at the end. |
+| [04-tekrar-giris.park](ornekler/04-tekrar-giris.park) | The editor highlights the second entry for `car1`. The error includes the original arrival time and line number. |
+| [05-dolu-otopark.park](ornekler/05-dolu-otopark.park) | Seven events, one rejected entry, and 250 TL in revenue. On its second attempt, `car3` takes space 01. |
+| [06-kapasite-asimi.park](ornekler/06-kapasite-asimi.park) | The entry rule selects `ASSIGN SLOT` when the lot is full. Semantic analysis flags `car3`. |
+| [07-dakika-hesabi.park](ornekler/07-dakika-hesabi.park) | A 90-minute stay costs 75 TL. `car2` and `car3` remain parked. |
+| [08-sunum.park](ornekler/08-sunum.park) | After 12 events, six spaces are occupied, six are free, and revenue is 237.50 TL. `car9` takes the newly available space 02. |
 
-Interpreter, onaylanan Parse Tree içindeki olayları dosya sırasıyla gezer.
-Her girişte WHEN ENTER bloğunda seçilen dalı uygular. ASSIGN SLOT en küçük numaralı
-boş yeri kullanır. REJECT kaydı doluluğu ve geliri değiştirmez. Çıkışta WHEN EXIT
-bloğundaki CALCULATE FEE ve RELEASE SLOT komutları sırayla çalışır. Her çıkışın
-ücreti dakika üzerinden hesaplanır, en yakın kuruşa yuvarlanır ve gelire eklenir.
+## How ParkLang works
 
-Parser’ın Accept kararı yalnızca söz diziminin geçerli olduğunu gösterir. Semantic Analysis
-geçici bir araç listesiyle giriş koşullarını, saatleri ve olay sırasını denetler.
-İlk hatada kontrol durur. Parse Tree incelenebilir ancak programa çalıştırma onayı verilmez.
-Kaynak metinde yapılan her değişiklik eski onayı ve çıktıyı kaldırır.
+1. **Scanner.** The scanner converts source text into tokens and records each token’s lexeme, line, and column.
+2. **Canonical LR(1) parser.** The parser builds a parse tree from the [BNF grammar](grammar/ParkLang.bnf). An `Accept` decision confirms that the syntax is valid.
+3. **Semantic analysis.** A temporary record of active vehicles lets the analyzer check entry conditions, timestamps, and event order. It stops at the first error. The parse tree remains available for inspection, but the program cannot run. Editing the source clears the previous validation result and output.
+4. **Interpreter.** The interpreter visits events in source order and evaluates the selected branch of `WHEN ENTER` for each arrival. `ASSIGN SLOT` selects the lowest-numbered available space. `REJECT` records a denied entry without changing occupancy or revenue.
+5. **Exit and billing.** The `WHEN EXIT` block runs `CALCULATE FEE` before `RELEASE SLOT`. The interpreter calculates each fee by the minute, rounds it to the nearest kuruş (0.01 TL), and adds it to revenue.
 
-### Parse Tree
+### Inspect the parse tree
 
-**Parse Tree** sekmesinde yeşil bir dala tıklayın. İlgili kaynak metin solda seçilir,
-uygulanan Grammar kuralı altta görünür. Mavi yapraklar token’ları, turuncu ε ise
-boş üretimi gösterir. **Tümünü aç** ile bütün ağacı, **Özet** ile ana dalları
-görebilirsiniz. Fare tekerleği ile yakınlaşın, boş alandan sürükleyerek gezinin.
-Kaynak değiştiğinde ağaç temizlenir. **Analiz et** ile güncel ağacı üretin.
+Click a green branch in **Parse Tree** to highlight its source text and display the grammar rule below the tree. Blue leaves represent tokens. Orange ε represents an empty production.
 
-### Diğer kontroller
+Use **Tümünü aç** (Expand all) to view the full tree or **Özet** (Overview) to return to the main branches. Zoom with the mouse wheel and drag the background to pan. Editing the source clears the tree. Click **Analiz et** to rebuild it.
 
-1. Sağdaki token tablosunda bir satıra tıklayın. Solda ilgili metin seçilir.
-2. **Dosya aç** ile `ornekler/02-hatali-saat.park` dosyasını açın.
-3. Satır 5’teki `09:7` ifadesini `09:07` yapıp **Analiz et** düğmesine basın.
-4. `ornekler/03-eksik-noktali-virgul.park` dosyasını açın. Parser, 6. satırda DEPART ile karşılaştığında eksik noktalı virgülü bildirir. 5. satırın sonuna `;` ekleyip tekrar analiz edin.
-5. **LR(1) adımları** sekmesinde bir Reduce satırına tıklayın. Altta ilgili kural görünür. Soldaki seçim o andaki Lookahead konumudur.
-6. **Grammar**, **Item Sets** ve **ACTION / GOTO** sekmelerinden kuralları ve üretilen tabloları inceleyin.
+### Explore tokens, parser steps, and errors
 
-Düzenlemeler bellekte kalır. Başka bir dosya açıldığında kaybolur.
-Örneğin `09:7` biçim hatası nedeniyle Scanner’da durur. `25:85` ise TIME token’ı olarak
-tanınır ve geçerli saat aralığının dışında olduğu için Semantic Analysis sırasında reddedilir.
+- Select a row in **Token** to highlight the corresponding source text.
+- Open [02-hatali-saat.park](ornekler/02-hatali-saat.park). Change `09:7` to `09:07` on line 5 and analyze again. The scanner requires two minute digits. By contrast, `25:85` has the correct shape for a `TIME` token but fails the semantic range check.
+- Open [03-eksik-noktali-virgul.park](ornekler/03-eksik-noktali-virgul.park). The parser encounters `DEPART` on line 6 while expecting a semicolon. Add `;` at the end of line 5 and analyze again.
+- Select a **Reduce** row in **LR(1) adımları** (LR(1) steps) to see the production below the table. The editor highlights the current lookahead token.
+- Open **Grammar**, **Item Sets**, and **ACTION / GOTO** to inspect the productions, item sets, and parsing tables.
 
-## Parser çıktıları
+### Regenerate the parser tables
 
-Uygulama her açılışta BNF dosyasından tabloları yeniden hesaplar.
-Rapor ekini güncellemek için proje klasöründe `.\.venv\Scripts\python.exe -m parklang.parser` komutunu çalıştırın.
-Bu komut [LR(1) tablolarını](grammar/LR1-Tablolar.txt) yeniden yazar.
-
-## Yeni bir bilgisayarda kurulum
-
-Windows üzerinde 64 bit Python 3.11 ile test edildi. İlk kurulumda paketleri
-indirmek için internet gerekir. Proje klasöründe PowerShell açın ve çalıştırın.
+The application rebuilds its tables from the BNF file at startup. Run the following command from the project root to overwrite the [LR(1) table export](grammar/LR1-Tablolar.txt).
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m parklang
+.\.venv-local\Scripts\python.exe -m parklang.parser
 ```
 
-Sonraki açılışlarda yalnızca son komut veya **ParkLang.cmd** yeterlidir.
-Başka bir bilgisayara taşırken yerel `.venv` klasörünü kopyalamayın.
-Hedef bilgisayarda ortamı yeniden oluşturun.
+## Tests and validation
 
-## Kontroller
+Check installed dependencies, run the full test suite, and validate the grammar with these commands.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe grammar/dogrula.py
+.\.venv-local\Scripts\python.exe -m pip check
+.\.venv-local\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv-local\Scripts\python.exe grammar/dogrula.py
 ```
 
-Yalnızca 20 kaynak program testini çalıştırmak için
-`.\.venv\Scripts\python.exe -m unittest tests.test_senaryolar -v` komutunu kullanın.
-HTML ve PNG dosyalarını yenilemek için `.\.venv\Scripts\python.exe -m tests.kanitlar`
-komutunu ayrı bir PowerShell penceresinde proje kökünden çalıştırın. Bu komut testler
-başarılı olduğunda mevcut test ekini yeniden yazar.
+To run only the 20 sample programs, use the scenario test suite.
 
-## Dosyalar
+```powershell
+.\.venv-local\Scripts\python.exe -m unittest tests.test_senaryolar -v
+```
 
-- [Grammar](grammar/ParkLang.bnf) ve [dil tanımı](grammar/Dil-Tanimi.md)
-- [Grammar doğrulama sonuçları](grammar/Grammar-Dogrulama.md)
-- [Uygulama giriş noktası](parklang/__main__.py) ve [başlangıç ekranı](parklang/ui.py)
-- [Kurulum testleri](tests/test_kurulum.py)
-- [Scanner](parklang/scanner.py), [DFA geçişleri](grammar/Scanner.md) ve [testler](tests/test_scanner.py)
-- [Parser](parklang/parser.py) ve [çakışma testleri](tests/test_parser.py)
-- [Parse Tree görünümü](parklang/agac.py) ve [ağaç testleri](tests/test_agac.py)
-- [Semantic Analysis](parklang/semantic.py) ve [olay testleri](tests/test_semantic.py)
-- [Interpreter](parklang/interpreter.py), [çıktı paneli](parklang/cikti.py) ve [çalıştırma testleri](tests/test_interpreter.py)
-- [Simülasyon](parklang/simulasyon.py), [otopark çizimi](parklang/otopark.py), [düzenleyici](parklang/editor.py) ve [oynatma testleri](tests/test_simulasyon.py)
-- [Uçtan uca entegrasyon testleri](tests/test_entegrasyon.py)
-- [Sabitlenmiş paket sürümleri](requirements.txt)
-- [Proje takip rehberi](output/pdf/ParkLang-Proje-Takip-Rehberi.pdf)
+To regenerate the HTML report and PNG images, open a separate PowerShell window in the project root. The following command replaces the existing test report after the tests pass.
+
+```powershell
+.\.venv-local\Scripts\python.exe -m tests.kanitlar
+```
+
+## Project files
+
+- [Grammar](grammar/ParkLang.bnf), [language specification](grammar/Dil-Tanimi.md), and [grammar validation results](grammar/Grammar-Dogrulama.md)
+- [Application entry point](parklang/__main__.py), [main window](parklang/ui.py), and [setup tests](tests/test_kurulum.py)
+- [Scanner](parklang/scanner.py), [DFA transitions](grammar/Scanner.md), and [scanner tests](tests/test_scanner.py)
+- [Parser](parklang/parser.py) and [parser conflict tests](tests/test_parser.py)
+- [Parse tree viewer](parklang/agac.py) and [tree tests](tests/test_agac.py)
+- [Semantic analysis](parklang/semantic.py) and [event validation tests](tests/test_semantic.py)
+- [Interpreter](parklang/interpreter.py), [output panel](parklang/cikti.py), and [execution tests](tests/test_interpreter.py)
+- [Simulation](parklang/simulasyon.py), [parking lot renderer](parklang/otopark.py), [editor](parklang/editor.py), and [playback tests](tests/test_simulasyon.py)
+- [End-to-end integration tests](tests/test_entegrasyon.py) and [pinned dependencies](requirements.txt)
+
+## Local course materials
+
+These local materials are not included in the repository. Keep the original directory structure when viewing local materials.
+
+- **Stage 12 — Test results.** Open `output/testler/Test-Sonuclari.html` after generating the report. Select a scenario in the first table to compare its source, expected result, and actual result. The report includes event logs and parse tree images for eight valid programs and error messages for twelve invalid programs.
+- **Stage 13 — Technical report.** Read `output/rapor/ParkLang-Teknik-Rapor.pdf` or edit `output/rapor/ParkLang-Teknik-Rapor.docx` if you have the course materials.
+- **Stage 14 — Presentation and rehearsal.** Open `output/sunum/ParkLang-Sunum.html` if available. Navigate with the arrow keys. Press **N** for speaker notes, **F** for full screen with notes hidden, and **Esc** to exit full screen. **Canlı demo** (Live demo) opens the rehearsal steps on the final slide. Launch ParkLang separately for the demonstration.
+- **Project tracking guide.** The local PDF is `output/pdf/ParkLang-Proje-Takip-Rehberi.pdf`.
