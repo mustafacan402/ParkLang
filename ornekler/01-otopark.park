@@ -1,0 +1,18 @@
+PARKING CAPACITY 12;
+PRICE 50 PER HOUR;
+
+WHEN ENTER {
+    IF FREE > 0 {
+        ASSIGN SLOT;
+    } ELSE {
+        REJECT;
+    }
+}
+
+WHEN EXIT {
+    CALCULATE FEE;
+    RELEASE SLOT;
+}
+
+ARRIVE car1 AT 09:00;
+DEPART car1 AT 11:00;

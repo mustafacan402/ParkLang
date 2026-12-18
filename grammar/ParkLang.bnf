@@ -1,0 +1,40 @@
+# ParkLang / P5
+# Başlangıç simgesi <Program>. Her satır tek bir production içerir.
+# ε boş diziyi gösterir. Büyük harfli adlar Scanner tarafından sağlanan token türleridir.
+
+# Program ve tanımlar
+<Program> ::= <ParkingDeclaration> <PriceDeclaration> <EnterBlock> <ExitBlock> <EventList>
+<ParkingDeclaration> ::= PARKING CAPACITY NUMBER SEMICOLON
+<PriceDeclaration> ::= PRICE NUMBER PER HOUR SEMICOLON
+
+# Giriş kararı
+<EnterBlock> ::= WHEN ENTER <DecisionBlock>
+<DecisionBlock> ::= LBRACE <Decision> RBRACE
+<Decision> ::= ASSIGN SLOT SEMICOLON
+<Decision> ::= REJECT SEMICOLON
+<Decision> ::= IF <Condition> <DecisionBlock> ELSE <DecisionBlock>
+
+# Koşullar
+<Condition> ::= <Metric> <ComparisonOperator> NUMBER
+<Metric> ::= FREE
+<Metric> ::= OCCUPIED
+<Metric> ::= CAPACITY
+<ComparisonOperator> ::= LT
+<ComparisonOperator> ::= LE
+<ComparisonOperator> ::= EQ
+<ComparisonOperator> ::= NE
+<ComparisonOperator> ::= GE
+<ComparisonOperator> ::= GT
+
+# Çıkış işlemleri
+<ExitBlock> ::= WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE
+<CalculateFee> ::= CALCULATE FEE SEMICOLON
+<ReleaseSlot> ::= RELEASE SLOT SEMICOLON
+
+# Araç olayları
+<EventList> ::= ε
+<EventList> ::= <EventList> <Event>
+<Event> ::= <Arrival>
+<Event> ::= <Departure>
+<Arrival> ::= ARRIVE IDENTIFIER AT TIME SEMICOLON
+<Departure> ::= DEPART IDENTIFIER AT TIME SEMICOLON

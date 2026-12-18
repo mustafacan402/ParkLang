@@ -1,0 +1,685 @@
+Canonical LR(1) · 75 durum · 119 ACTION · 20 GOTO · 0 çakışma
+
+ 0  <Başlangıç> → <Program>
+ 1  <Program> → <ParkingDeclaration> <PriceDeclaration> <EnterBlock> <ExitBlock> <EventList>
+ 2  <ParkingDeclaration> → PARKING CAPACITY NUMBER SEMICOLON
+ 3  <PriceDeclaration> → PRICE NUMBER PER HOUR SEMICOLON
+ 4  <EnterBlock> → WHEN ENTER <DecisionBlock>
+ 5  <DecisionBlock> → LBRACE <Decision> RBRACE
+ 6  <Decision> → ASSIGN SLOT SEMICOLON
+ 7  <Decision> → REJECT SEMICOLON
+ 8  <Decision> → IF <Condition> <DecisionBlock> ELSE <DecisionBlock>
+ 9  <Condition> → <Metric> <ComparisonOperator> NUMBER
+10  <Metric> → FREE
+11  <Metric> → OCCUPIED
+12  <Metric> → CAPACITY
+13  <ComparisonOperator> → LT
+14  <ComparisonOperator> → LE
+15  <ComparisonOperator> → EQ
+16  <ComparisonOperator> → NE
+17  <ComparisonOperator> → GE
+18  <ComparisonOperator> → GT
+19  <ExitBlock> → WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE
+20  <CalculateFee> → CALCULATE FEE SEMICOLON
+21  <ReleaseSlot> → RELEASE SLOT SEMICOLON
+22  <EventList> → ε
+23  <EventList> → <EventList> <Event>
+24  <Event> → <Arrival>
+25  <Event> → <Departure>
+26  <Arrival> → ARRIVE IDENTIFIER AT TIME SEMICOLON
+27  <Departure> → DEPART IDENTIFIER AT TIME SEMICOLON
+
+FIRST
+<Program> = PARKING
+<ParkingDeclaration> = PARKING
+<PriceDeclaration> = PRICE
+<EnterBlock> = WHEN
+<DecisionBlock> = LBRACE
+<Decision> = ASSIGN, IF, REJECT
+<Condition> = CAPACITY, FREE, OCCUPIED
+<Metric> = CAPACITY, FREE, OCCUPIED
+<ComparisonOperator> = EQ, GE, GT, LE, LT, NE
+<ExitBlock> = WHEN
+<CalculateFee> = CALCULATE
+<ReleaseSlot> = RELEASE
+<EventList> = ARRIVE, DEPART, ε
+<Event> = ARRIVE, DEPART
+<Arrival> = ARRIVE
+<Departure> = DEPART
+
+I0
+  [<Başlangıç> → • <Program>, EOF]
+  [<Program> → • <ParkingDeclaration> <PriceDeclaration> <EnterBlock> <ExitBlock> <EventList>, EOF]
+  [<ParkingDeclaration> → • PARKING CAPACITY NUMBER SEMICOLON, PRICE]
+
+I1
+  [<Program> → <ParkingDeclaration> • <PriceDeclaration> <EnterBlock> <ExitBlock> <EventList>, EOF]
+  [<PriceDeclaration> → • PRICE NUMBER PER HOUR SEMICOLON, WHEN]
+
+I2
+  [<Başlangıç> → <Program> •, EOF]
+
+I3
+  [<ParkingDeclaration> → PARKING • CAPACITY NUMBER SEMICOLON, PRICE]
+
+I4
+  [<Program> → <ParkingDeclaration> <PriceDeclaration> • <EnterBlock> <ExitBlock> <EventList>, EOF]
+  [<EnterBlock> → • WHEN ENTER <DecisionBlock>, WHEN]
+
+I5
+  [<PriceDeclaration> → PRICE • NUMBER PER HOUR SEMICOLON, WHEN]
+
+I6
+  [<ParkingDeclaration> → PARKING CAPACITY • NUMBER SEMICOLON, PRICE]
+
+I7
+  [<Program> → <ParkingDeclaration> <PriceDeclaration> <EnterBlock> • <ExitBlock> <EventList>, EOF]
+  [<ExitBlock> → • WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE, ARRIVE]
+  [<ExitBlock> → • WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE, DEPART]
+  [<ExitBlock> → • WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE, EOF]
+
+I8
+  [<EnterBlock> → WHEN • ENTER <DecisionBlock>, WHEN]
+
+I9
+  [<PriceDeclaration> → PRICE NUMBER • PER HOUR SEMICOLON, WHEN]
+
+I10
+  [<ParkingDeclaration> → PARKING CAPACITY NUMBER • SEMICOLON, PRICE]
+
+I11
+  [<Program> → <ParkingDeclaration> <PriceDeclaration> <EnterBlock> <ExitBlock> • <EventList>, EOF]
+  [<EventList> → •, ARRIVE]
+  [<EventList> → •, DEPART]
+  [<EventList> → •, EOF]
+  [<EventList> → • <EventList> <Event>, ARRIVE]
+  [<EventList> → • <EventList> <Event>, DEPART]
+  [<EventList> → • <EventList> <Event>, EOF]
+
+I12
+  [<ExitBlock> → WHEN • EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE, ARRIVE]
+  [<ExitBlock> → WHEN • EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE, DEPART]
+  [<ExitBlock> → WHEN • EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE, EOF]
+
+I13
+  [<EnterBlock> → WHEN ENTER • <DecisionBlock>, WHEN]
+  [<DecisionBlock> → • LBRACE <Decision> RBRACE, WHEN]
+
+I14
+  [<PriceDeclaration> → PRICE NUMBER PER • HOUR SEMICOLON, WHEN]
+
+I15
+  [<ParkingDeclaration> → PARKING CAPACITY NUMBER SEMICOLON •, PRICE]
+
+I16
+  [<Program> → <ParkingDeclaration> <PriceDeclaration> <EnterBlock> <ExitBlock> <EventList> •, EOF]
+  [<EventList> → <EventList> • <Event>, ARRIVE]
+  [<EventList> → <EventList> • <Event>, DEPART]
+  [<EventList> → <EventList> • <Event>, EOF]
+  [<Event> → • <Arrival>, ARRIVE]
+  [<Event> → • <Arrival>, DEPART]
+  [<Event> → • <Arrival>, EOF]
+  [<Event> → • <Departure>, ARRIVE]
+  [<Event> → • <Departure>, DEPART]
+  [<Event> → • <Departure>, EOF]
+  [<Arrival> → • ARRIVE IDENTIFIER AT TIME SEMICOLON, ARRIVE]
+  [<Arrival> → • ARRIVE IDENTIFIER AT TIME SEMICOLON, DEPART]
+  [<Arrival> → • ARRIVE IDENTIFIER AT TIME SEMICOLON, EOF]
+  [<Departure> → • DEPART IDENTIFIER AT TIME SEMICOLON, ARRIVE]
+  [<Departure> → • DEPART IDENTIFIER AT TIME SEMICOLON, DEPART]
+  [<Departure> → • DEPART IDENTIFIER AT TIME SEMICOLON, EOF]
+
+I17
+  [<ExitBlock> → WHEN EXIT • LBRACE <CalculateFee> <ReleaseSlot> RBRACE, ARRIVE]
+  [<ExitBlock> → WHEN EXIT • LBRACE <CalculateFee> <ReleaseSlot> RBRACE, DEPART]
+  [<ExitBlock> → WHEN EXIT • LBRACE <CalculateFee> <ReleaseSlot> RBRACE, EOF]
+
+I18
+  [<EnterBlock> → WHEN ENTER <DecisionBlock> •, WHEN]
+
+I19
+  [<DecisionBlock> → LBRACE • <Decision> RBRACE, WHEN]
+  [<Decision> → • ASSIGN SLOT SEMICOLON, RBRACE]
+  [<Decision> → • REJECT SEMICOLON, RBRACE]
+  [<Decision> → • IF <Condition> <DecisionBlock> ELSE <DecisionBlock>, RBRACE]
+
+I20
+  [<PriceDeclaration> → PRICE NUMBER PER HOUR • SEMICOLON, WHEN]
+
+I21
+  [<Event> → <Arrival> •, ARRIVE]
+  [<Event> → <Arrival> •, DEPART]
+  [<Event> → <Arrival> •, EOF]
+
+I22
+  [<Event> → <Departure> •, ARRIVE]
+  [<Event> → <Departure> •, DEPART]
+  [<Event> → <Departure> •, EOF]
+
+I23
+  [<EventList> → <EventList> <Event> •, ARRIVE]
+  [<EventList> → <EventList> <Event> •, DEPART]
+  [<EventList> → <EventList> <Event> •, EOF]
+
+I24
+  [<Arrival> → ARRIVE • IDENTIFIER AT TIME SEMICOLON, ARRIVE]
+  [<Arrival> → ARRIVE • IDENTIFIER AT TIME SEMICOLON, DEPART]
+  [<Arrival> → ARRIVE • IDENTIFIER AT TIME SEMICOLON, EOF]
+
+I25
+  [<Departure> → DEPART • IDENTIFIER AT TIME SEMICOLON, ARRIVE]
+  [<Departure> → DEPART • IDENTIFIER AT TIME SEMICOLON, DEPART]
+  [<Departure> → DEPART • IDENTIFIER AT TIME SEMICOLON, EOF]
+
+I26
+  [<ExitBlock> → WHEN EXIT LBRACE • <CalculateFee> <ReleaseSlot> RBRACE, ARRIVE]
+  [<ExitBlock> → WHEN EXIT LBRACE • <CalculateFee> <ReleaseSlot> RBRACE, DEPART]
+  [<ExitBlock> → WHEN EXIT LBRACE • <CalculateFee> <ReleaseSlot> RBRACE, EOF]
+  [<CalculateFee> → • CALCULATE FEE SEMICOLON, RELEASE]
+
+I27
+  [<DecisionBlock> → LBRACE <Decision> • RBRACE, WHEN]
+
+I28
+  [<Decision> → ASSIGN • SLOT SEMICOLON, RBRACE]
+
+I29
+  [<Decision> → IF • <Condition> <DecisionBlock> ELSE <DecisionBlock>, RBRACE]
+  [<Condition> → • <Metric> <ComparisonOperator> NUMBER, LBRACE]
+  [<Metric> → • FREE, EQ]
+  [<Metric> → • FREE, GE]
+  [<Metric> → • FREE, GT]
+  [<Metric> → • FREE, LE]
+  [<Metric> → • FREE, LT]
+  [<Metric> → • FREE, NE]
+  [<Metric> → • OCCUPIED, EQ]
+  [<Metric> → • OCCUPIED, GE]
+  [<Metric> → • OCCUPIED, GT]
+  [<Metric> → • OCCUPIED, LE]
+  [<Metric> → • OCCUPIED, LT]
+  [<Metric> → • OCCUPIED, NE]
+  [<Metric> → • CAPACITY, EQ]
+  [<Metric> → • CAPACITY, GE]
+  [<Metric> → • CAPACITY, GT]
+  [<Metric> → • CAPACITY, LE]
+  [<Metric> → • CAPACITY, LT]
+  [<Metric> → • CAPACITY, NE]
+
+I30
+  [<Decision> → REJECT • SEMICOLON, RBRACE]
+
+I31
+  [<PriceDeclaration> → PRICE NUMBER PER HOUR SEMICOLON •, WHEN]
+
+I32
+  [<Arrival> → ARRIVE IDENTIFIER • AT TIME SEMICOLON, ARRIVE]
+  [<Arrival> → ARRIVE IDENTIFIER • AT TIME SEMICOLON, DEPART]
+  [<Arrival> → ARRIVE IDENTIFIER • AT TIME SEMICOLON, EOF]
+
+I33
+  [<Departure> → DEPART IDENTIFIER • AT TIME SEMICOLON, ARRIVE]
+  [<Departure> → DEPART IDENTIFIER • AT TIME SEMICOLON, DEPART]
+  [<Departure> → DEPART IDENTIFIER • AT TIME SEMICOLON, EOF]
+
+I34
+  [<ExitBlock> → WHEN EXIT LBRACE <CalculateFee> • <ReleaseSlot> RBRACE, ARRIVE]
+  [<ExitBlock> → WHEN EXIT LBRACE <CalculateFee> • <ReleaseSlot> RBRACE, DEPART]
+  [<ExitBlock> → WHEN EXIT LBRACE <CalculateFee> • <ReleaseSlot> RBRACE, EOF]
+  [<ReleaseSlot> → • RELEASE SLOT SEMICOLON, RBRACE]
+
+I35
+  [<CalculateFee> → CALCULATE • FEE SEMICOLON, RELEASE]
+
+I36
+  [<DecisionBlock> → LBRACE <Decision> RBRACE •, WHEN]
+
+I37
+  [<Decision> → ASSIGN SLOT • SEMICOLON, RBRACE]
+
+I38
+  [<DecisionBlock> → • LBRACE <Decision> RBRACE, ELSE]
+  [<Decision> → IF <Condition> • <DecisionBlock> ELSE <DecisionBlock>, RBRACE]
+
+I39
+  [<Condition> → <Metric> • <ComparisonOperator> NUMBER, LBRACE]
+  [<ComparisonOperator> → • LT, NUMBER]
+  [<ComparisonOperator> → • LE, NUMBER]
+  [<ComparisonOperator> → • EQ, NUMBER]
+  [<ComparisonOperator> → • NE, NUMBER]
+  [<ComparisonOperator> → • GE, NUMBER]
+  [<ComparisonOperator> → • GT, NUMBER]
+
+I40
+  [<Metric> → CAPACITY •, EQ]
+  [<Metric> → CAPACITY •, GE]
+  [<Metric> → CAPACITY •, GT]
+  [<Metric> → CAPACITY •, LE]
+  [<Metric> → CAPACITY •, LT]
+  [<Metric> → CAPACITY •, NE]
+
+I41
+  [<Metric> → FREE •, EQ]
+  [<Metric> → FREE •, GE]
+  [<Metric> → FREE •, GT]
+  [<Metric> → FREE •, LE]
+  [<Metric> → FREE •, LT]
+  [<Metric> → FREE •, NE]
+
+I42
+  [<Metric> → OCCUPIED •, EQ]
+  [<Metric> → OCCUPIED •, GE]
+  [<Metric> → OCCUPIED •, GT]
+  [<Metric> → OCCUPIED •, LE]
+  [<Metric> → OCCUPIED •, LT]
+  [<Metric> → OCCUPIED •, NE]
+
+I43
+  [<Decision> → REJECT SEMICOLON •, RBRACE]
+
+I44
+  [<Arrival> → ARRIVE IDENTIFIER AT • TIME SEMICOLON, ARRIVE]
+  [<Arrival> → ARRIVE IDENTIFIER AT • TIME SEMICOLON, DEPART]
+  [<Arrival> → ARRIVE IDENTIFIER AT • TIME SEMICOLON, EOF]
+
+I45
+  [<Departure> → DEPART IDENTIFIER AT • TIME SEMICOLON, ARRIVE]
+  [<Departure> → DEPART IDENTIFIER AT • TIME SEMICOLON, DEPART]
+  [<Departure> → DEPART IDENTIFIER AT • TIME SEMICOLON, EOF]
+
+I46
+  [<ExitBlock> → WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> • RBRACE, ARRIVE]
+  [<ExitBlock> → WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> • RBRACE, DEPART]
+  [<ExitBlock> → WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> • RBRACE, EOF]
+
+I47
+  [<ReleaseSlot> → RELEASE • SLOT SEMICOLON, RBRACE]
+
+I48
+  [<CalculateFee> → CALCULATE FEE • SEMICOLON, RELEASE]
+
+I49
+  [<Decision> → ASSIGN SLOT SEMICOLON •, RBRACE]
+
+I50
+  [<Decision> → IF <Condition> <DecisionBlock> • ELSE <DecisionBlock>, RBRACE]
+
+I51
+  [<DecisionBlock> → LBRACE • <Decision> RBRACE, ELSE]
+  [<Decision> → • ASSIGN SLOT SEMICOLON, RBRACE]
+  [<Decision> → • REJECT SEMICOLON, RBRACE]
+  [<Decision> → • IF <Condition> <DecisionBlock> ELSE <DecisionBlock>, RBRACE]
+
+I52
+  [<Condition> → <Metric> <ComparisonOperator> • NUMBER, LBRACE]
+
+I53
+  [<ComparisonOperator> → EQ •, NUMBER]
+
+I54
+  [<ComparisonOperator> → GE •, NUMBER]
+
+I55
+  [<ComparisonOperator> → GT •, NUMBER]
+
+I56
+  [<ComparisonOperator> → LE •, NUMBER]
+
+I57
+  [<ComparisonOperator> → LT •, NUMBER]
+
+I58
+  [<ComparisonOperator> → NE •, NUMBER]
+
+I59
+  [<Arrival> → ARRIVE IDENTIFIER AT TIME • SEMICOLON, ARRIVE]
+  [<Arrival> → ARRIVE IDENTIFIER AT TIME • SEMICOLON, DEPART]
+  [<Arrival> → ARRIVE IDENTIFIER AT TIME • SEMICOLON, EOF]
+
+I60
+  [<Departure> → DEPART IDENTIFIER AT TIME • SEMICOLON, ARRIVE]
+  [<Departure> → DEPART IDENTIFIER AT TIME • SEMICOLON, DEPART]
+  [<Departure> → DEPART IDENTIFIER AT TIME • SEMICOLON, EOF]
+
+I61
+  [<ExitBlock> → WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE •, ARRIVE]
+  [<ExitBlock> → WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE •, DEPART]
+  [<ExitBlock> → WHEN EXIT LBRACE <CalculateFee> <ReleaseSlot> RBRACE •, EOF]
+
+I62
+  [<ReleaseSlot> → RELEASE SLOT • SEMICOLON, RBRACE]
+
+I63
+  [<CalculateFee> → CALCULATE FEE SEMICOLON •, RELEASE]
+
+I64
+  [<DecisionBlock> → • LBRACE <Decision> RBRACE, RBRACE]
+  [<Decision> → IF <Condition> <DecisionBlock> ELSE • <DecisionBlock>, RBRACE]
+
+I65
+  [<DecisionBlock> → LBRACE <Decision> • RBRACE, ELSE]
+
+I66
+  [<Condition> → <Metric> <ComparisonOperator> NUMBER •, LBRACE]
+
+I67
+  [<Arrival> → ARRIVE IDENTIFIER AT TIME SEMICOLON •, ARRIVE]
+  [<Arrival> → ARRIVE IDENTIFIER AT TIME SEMICOLON •, DEPART]
+  [<Arrival> → ARRIVE IDENTIFIER AT TIME SEMICOLON •, EOF]
+
+I68
+  [<Departure> → DEPART IDENTIFIER AT TIME SEMICOLON •, ARRIVE]
+  [<Departure> → DEPART IDENTIFIER AT TIME SEMICOLON •, DEPART]
+  [<Departure> → DEPART IDENTIFIER AT TIME SEMICOLON •, EOF]
+
+I69
+  [<ReleaseSlot> → RELEASE SLOT SEMICOLON •, RBRACE]
+
+I70
+  [<Decision> → IF <Condition> <DecisionBlock> ELSE <DecisionBlock> •, RBRACE]
+
+I71
+  [<DecisionBlock> → LBRACE • <Decision> RBRACE, RBRACE]
+  [<Decision> → • ASSIGN SLOT SEMICOLON, RBRACE]
+  [<Decision> → • REJECT SEMICOLON, RBRACE]
+  [<Decision> → • IF <Condition> <DecisionBlock> ELSE <DecisionBlock>, RBRACE]
+
+I72
+  [<DecisionBlock> → LBRACE <Decision> RBRACE •, ELSE]
+
+I73
+  [<DecisionBlock> → LBRACE <Decision> • RBRACE, RBRACE]
+
+I74
+  [<DecisionBlock> → LBRACE <Decision> RBRACE •, RBRACE]
+
+ACTION / GOTO · Dolu hücreler
+Boş ACTION hücreleri Syntax Error verir.
+
+I0
+  ACTION  PARKING                Shift 3
+  GOTO    <ParkingDeclaration>   1
+  GOTO    <Program>              2
+
+I1
+  ACTION  PRICE                  Shift 5
+  GOTO    <PriceDeclaration>     4
+
+I2
+  ACTION  EOF                    Accept
+
+I3
+  ACTION  CAPACITY               Shift 6
+
+I4
+  ACTION  WHEN                   Shift 8
+  GOTO    <EnterBlock>           7
+
+I5
+  ACTION  NUMBER                 Shift 9
+
+I6
+  ACTION  NUMBER                 Shift 10
+
+I7
+  ACTION  WHEN                   Shift 12
+  GOTO    <ExitBlock>            11
+
+I8
+  ACTION  ENTER                  Shift 13
+
+I9
+  ACTION  PER                    Shift 14
+
+I10
+  ACTION  SEMICOLON              Shift 15
+
+I11
+  ACTION  ARRIVE                 Reduce 22
+  ACTION  DEPART                 Reduce 22
+  ACTION  EOF                    Reduce 22
+  GOTO    <EventList>            16
+
+I12
+  ACTION  EXIT                   Shift 17
+
+I13
+  ACTION  LBRACE                 Shift 19
+  GOTO    <DecisionBlock>        18
+
+I14
+  ACTION  HOUR                   Shift 20
+
+I15
+  ACTION  PRICE                  Reduce 2
+
+I16
+  ACTION  ARRIVE                 Shift 24
+  ACTION  DEPART                 Shift 25
+  ACTION  EOF                    Reduce 1
+  GOTO    <Arrival>              21
+  GOTO    <Departure>            22
+  GOTO    <Event>                23
+
+I17
+  ACTION  LBRACE                 Shift 26
+
+I18
+  ACTION  WHEN                   Reduce 4
+
+I19
+  ACTION  ASSIGN                 Shift 28
+  ACTION  IF                     Shift 29
+  ACTION  REJECT                 Shift 30
+  GOTO    <Decision>             27
+
+I20
+  ACTION  SEMICOLON              Shift 31
+
+I21
+  ACTION  ARRIVE                 Reduce 24
+  ACTION  DEPART                 Reduce 24
+  ACTION  EOF                    Reduce 24
+
+I22
+  ACTION  ARRIVE                 Reduce 25
+  ACTION  DEPART                 Reduce 25
+  ACTION  EOF                    Reduce 25
+
+I23
+  ACTION  ARRIVE                 Reduce 23
+  ACTION  DEPART                 Reduce 23
+  ACTION  EOF                    Reduce 23
+
+I24
+  ACTION  IDENTIFIER             Shift 32
+
+I25
+  ACTION  IDENTIFIER             Shift 33
+
+I26
+  ACTION  CALCULATE              Shift 35
+  GOTO    <CalculateFee>         34
+
+I27
+  ACTION  RBRACE                 Shift 36
+
+I28
+  ACTION  SLOT                   Shift 37
+
+I29
+  ACTION  CAPACITY               Shift 40
+  ACTION  FREE                   Shift 41
+  ACTION  OCCUPIED               Shift 42
+  GOTO    <Condition>            38
+  GOTO    <Metric>               39
+
+I30
+  ACTION  SEMICOLON              Shift 43
+
+I31
+  ACTION  WHEN                   Reduce 3
+
+I32
+  ACTION  AT                     Shift 44
+
+I33
+  ACTION  AT                     Shift 45
+
+I34
+  ACTION  RELEASE                Shift 47
+  GOTO    <ReleaseSlot>          46
+
+I35
+  ACTION  FEE                    Shift 48
+
+I36
+  ACTION  WHEN                   Reduce 5
+
+I37
+  ACTION  SEMICOLON              Shift 49
+
+I38
+  ACTION  LBRACE                 Shift 51
+  GOTO    <DecisionBlock>        50
+
+I39
+  ACTION  EQ                     Shift 53
+  ACTION  GE                     Shift 54
+  ACTION  GT                     Shift 55
+  ACTION  LE                     Shift 56
+  ACTION  LT                     Shift 57
+  ACTION  NE                     Shift 58
+  GOTO    <ComparisonOperator>   52
+
+I40
+  ACTION  EQ                     Reduce 12
+  ACTION  GE                     Reduce 12
+  ACTION  GT                     Reduce 12
+  ACTION  LE                     Reduce 12
+  ACTION  LT                     Reduce 12
+  ACTION  NE                     Reduce 12
+
+I41
+  ACTION  EQ                     Reduce 10
+  ACTION  GE                     Reduce 10
+  ACTION  GT                     Reduce 10
+  ACTION  LE                     Reduce 10
+  ACTION  LT                     Reduce 10
+  ACTION  NE                     Reduce 10
+
+I42
+  ACTION  EQ                     Reduce 11
+  ACTION  GE                     Reduce 11
+  ACTION  GT                     Reduce 11
+  ACTION  LE                     Reduce 11
+  ACTION  LT                     Reduce 11
+  ACTION  NE                     Reduce 11
+
+I43
+  ACTION  RBRACE                 Reduce 7
+
+I44
+  ACTION  TIME                   Shift 59
+
+I45
+  ACTION  TIME                   Shift 60
+
+I46
+  ACTION  RBRACE                 Shift 61
+
+I47
+  ACTION  SLOT                   Shift 62
+
+I48
+  ACTION  SEMICOLON              Shift 63
+
+I49
+  ACTION  RBRACE                 Reduce 6
+
+I50
+  ACTION  ELSE                   Shift 64
+
+I51
+  ACTION  ASSIGN                 Shift 28
+  ACTION  IF                     Shift 29
+  ACTION  REJECT                 Shift 30
+  GOTO    <Decision>             65
+
+I52
+  ACTION  NUMBER                 Shift 66
+
+I53
+  ACTION  NUMBER                 Reduce 15
+
+I54
+  ACTION  NUMBER                 Reduce 17
+
+I55
+  ACTION  NUMBER                 Reduce 18
+
+I56
+  ACTION  NUMBER                 Reduce 14
+
+I57
+  ACTION  NUMBER                 Reduce 13
+
+I58
+  ACTION  NUMBER                 Reduce 16
+
+I59
+  ACTION  SEMICOLON              Shift 67
+
+I60
+  ACTION  SEMICOLON              Shift 68
+
+I61
+  ACTION  ARRIVE                 Reduce 19
+  ACTION  DEPART                 Reduce 19
+  ACTION  EOF                    Reduce 19
+
+I62
+  ACTION  SEMICOLON              Shift 69
+
+I63
+  ACTION  RELEASE                Reduce 20
+
+I64
+  ACTION  LBRACE                 Shift 71
+  GOTO    <DecisionBlock>        70
+
+I65
+  ACTION  RBRACE                 Shift 72
+
+I66
+  ACTION  LBRACE                 Reduce 9
+
+I67
+  ACTION  ARRIVE                 Reduce 26
+  ACTION  DEPART                 Reduce 26
+  ACTION  EOF                    Reduce 26
+
+I68
+  ACTION  ARRIVE                 Reduce 27
+  ACTION  DEPART                 Reduce 27
+  ACTION  EOF                    Reduce 27
+
+I69
+  ACTION  RBRACE                 Reduce 21
+
+I70
+  ACTION  RBRACE                 Reduce 8
+
+I71
+  ACTION  ASSIGN                 Shift 28
+  ACTION  IF                     Shift 29
+  ACTION  REJECT                 Shift 30
+  GOTO    <Decision>             73
+
+I72
+  ACTION  ELSE                   Reduce 5
+
+I73
+  ACTION  RBRACE                 Shift 74
+
+I74
+  ACTION  RBRACE                 Reduce 5
